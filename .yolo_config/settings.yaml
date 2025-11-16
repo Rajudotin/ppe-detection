@@ -1,0 +1,16 @@
+settings_version: 0.0.4
+datasets_dir: P:\ppe_django-main\datasets
+weights_dir: weights
+runs_dir: runs
+uuid: c89787ce7d925f15ae06ad157f8126d3dd05f0130e1a241e67e223ff548e9a29
+sync: true
+api_key: ''
+clearml: true
+comet: true
+dvc: true
+hub: true
+mlflow: true
+neptune: true
+raytune: true
+tensorboard: true
+wandb: true

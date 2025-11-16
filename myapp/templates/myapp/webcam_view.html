@@ -1,0 +1,87 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Live Detection - PPE Detection{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white dark:bg-dark-100 shadow rounded-lg p-6">
+
+        <h2 class="text-2xl font-bold text-center mb-4 text-gray-900 dark:text-white">
+            Live PPE Detection
+        </h2>
+
+        <!-- Camera Frame -->
+        <div class="relative aspect-video bg-black rounded-lg overflow-hidden">
+            <img id="webcam-feed"
+                 src="{% url 'webcam_prediction' %}"
+                 alt="Live Detection"
+                 class="w-full h-full object-cover">
+
+            <!-- Loading Overlay -->
+            <div id="loading-overlay"
+                 class="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-lg">
+                Initializing Camera…
+            </div>
+
+            <!-- Error Overlay -->
+            <div id="error-overlay"
+                 class="absolute inset-0 bg-red-800/70 text-white flex flex-col items-center justify-center hidden">
+                <h3 class="text-xl font-semibold mb-2">Camera Not Available</h3>
+                <p class="text-sm mb-4">
+                    Make sure your camera is connected and allowed in browser settings.
+                </p>
+                <button onclick="retryCamera()"
+                        class="bg-white text-red-800 px-4 py-2 rounded font-bold">
+                    Retry
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-6 text-center">
+            <a href="{% url 'index' %}"
+               class="border px-4 py-2 rounded bg-white dark:bg-dark-100 text-gray-900 dark:text-gray-300">
+                Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const feed = document.getElementById("webcam-feed");
+    const loading = document.getElementById("loading-overlay");
+    const errorBox = document.getElementById("error-overlay");
+
+    let errorCount = 0;
+    const LIMIT = 5;  // allow 5 failures before showing error
+
+    // When image loads successfully
+    feed.onload = () => {
+        loading.classList.add("hidden");
+        errorBox.classList.add("hidden");
+        errorCount = 0;
+    };
+
+    // When image fails
+    feed.onerror = () => {
+        errorCount++;
+        console.log("Camera error", errorCount);
+
+        if (errorCount >= LIMIT) {
+            loading.classList.add("hidden");
+            errorBox.classList.remove("hidden");
+        } else {
+            // retry automatically
+            feed.src = "{% url 'webcam_prediction' %}?" + Date.now();
+        }
+    };
+
+    // Retry button
+    function retryCamera() {
+        errorBox.classList.add("hidden");
+        loading.classList.remove("hidden");
+        errorCount = 0;
+        feed.src = "{% url 'webcam_prediction' %}?" + Date.now();
+    }
+</script>
+
+{% endblock %}
